@@ -16,6 +16,10 @@ desktop.ini
 .env.*.local
 bitrixdock/.env
 
+# Вложенные .git — иначе каталог попадёт в индекс как gitlink (submodule) без .gitmodules
+bitrixdock/.git
+frontend/.git
+
 # Bitrix core & uploads (не коммитим ядро CMS)
 bitrixdock/www/bitrix/
 bitrixdock/www/upload/
