@@ -1,3 +1,5 @@
+# ⚠️ WARNING ⚠️ НЕЙРОСЛОП
+
 # BitrixNext
 
 Headless-блог: **Bitrix REST API** + **Next.js**. Монорепозиторий с единым Docker Compose в корне.
