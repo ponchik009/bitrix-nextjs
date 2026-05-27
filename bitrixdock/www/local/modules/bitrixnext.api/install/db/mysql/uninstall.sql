@@ -1,0 +1,13 @@
+DROP TABLE IF EXISTS b_bitrixnext_refresh_token;
+DROP TABLE IF EXISTS b_bitrixnext_comment_like;
+DROP TABLE IF EXISTS b_bitrixnext_article_like;
+DROP TABLE IF EXISTS b_bitrixnext_comment;
+DROP TABLE IF EXISTS b_bitrixnext_article_version;
+DROP TABLE IF EXISTS b_bitrixnext_article_tag;
+DROP TABLE IF EXISTS b_bitrixnext_article_category;
+DROP TABLE IF EXISTS b_bitrixnext_article;
+DROP TABLE IF EXISTS b_bitrixnext_tag;
+DROP TABLE IF EXISTS b_bitrixnext_category;
+DROP TABLE IF EXISTS b_bitrixnext_group_invite;
+DROP TABLE IF EXISTS b_bitrixnext_group_member;
+DROP TABLE IF EXISTS b_bitrixnext_group;

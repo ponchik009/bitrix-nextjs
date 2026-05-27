@@ -1,0 +1,275 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-geist-mono);
+  --font-heading: var(--font-heading);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+/* Светлая тема: индиго primary, тёплый фон, не «серый shadcn по умолчанию» */
+:root {
+  --background: oklch(0.985 0.008 265);
+  --foreground: oklch(0.22 0.03 265);
+  --card: oklch(1 0.004 265);
+  --card-foreground: oklch(0.22 0.03 265);
+  --popover: oklch(1 0.004 265);
+  --popover-foreground: oklch(0.22 0.03 265);
+  --primary: oklch(0.52 0.19 265);
+  --primary-foreground: oklch(0.99 0.005 265);
+  --secondary: oklch(0.94 0.04 265);
+  --secondary-foreground: oklch(0.35 0.12 265);
+  --muted: oklch(0.96 0.02 265);
+  --muted-foreground: oklch(0.48 0.04 265);
+  --accent: oklch(0.93 0.06 200);
+  --accent-foreground: oklch(0.28 0.08 200);
+  --destructive: oklch(0.55 0.22 25);
+  --border: oklch(0.9 0.02 265);
+  --input: oklch(0.9 0.02 265);
+  --ring: oklch(0.58 0.16 265);
+  --chart-1: oklch(0.52 0.19 265);
+  --chart-2: oklch(0.62 0.14 200);
+  --chart-3: oklch(0.48 0.12 265);
+  --chart-4: oklch(0.7 0.1 265);
+  --chart-5: oklch(0.38 0.1 265);
+  --radius: 0.75rem;
+  --sidebar: oklch(0.98 0.01 265);
+  --sidebar-foreground: oklch(0.22 0.03 265);
+  --sidebar-primary: oklch(0.52 0.19 265);
+  --sidebar-primary-foreground: oklch(0.99 0.005 265);
+  --sidebar-accent: oklch(0.94 0.04 265);
+  --sidebar-accent-foreground: oklch(0.35 0.12 265);
+  --sidebar-border: oklch(0.9 0.02 265);
+  --sidebar-ring: oklch(0.58 0.16 265);
+}
+
+.dark {
+  --background: oklch(0.16 0.03 265);
+  --foreground: oklch(0.97 0.01 265);
+  --card: oklch(0.2 0.035 265);
+  --card-foreground: oklch(0.97 0.01 265);
+  --popover: oklch(0.2 0.035 265);
+  --popover-foreground: oklch(0.97 0.01 265);
+  --primary: oklch(0.68 0.16 265);
+  --primary-foreground: oklch(0.16 0.03 265);
+  --secondary: oklch(0.28 0.06 265);
+  --secondary-foreground: oklch(0.92 0.02 265);
+  --muted: oklch(0.26 0.04 265);
+  --muted-foreground: oklch(0.7 0.04 265);
+  --accent: oklch(0.32 0.08 200);
+  --accent-foreground: oklch(0.95 0.02 200);
+  --destructive: oklch(0.65 0.2 25);
+  --border: oklch(1 0.02 265 / 12%);
+  --input: oklch(1 0.02 265 / 16%);
+  --ring: oklch(0.62 0.14 265);
+  --sidebar: oklch(0.18 0.03 265);
+  --sidebar-foreground: oklch(0.97 0.01 265);
+  --sidebar-primary: oklch(0.68 0.16 265);
+  --sidebar-primary-foreground: oklch(0.16 0.03 265);
+  --sidebar-accent: oklch(0.28 0.06 265);
+  --sidebar-accent-foreground: oklch(0.97 0.01 265);
+  --sidebar-border: oklch(1 0.02 265 / 12%);
+  --sidebar-ring: oklch(0.62 0.14 265);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  html {
+    @apply font-sans;
+  }
+  h1, h2, h3, h4 {
+    font-family: var(--font-heading), var(--font-sans), system-ui, sans-serif;
+    letter-spacing: -0.02em;
+  }
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  [data-slot="button"]:not(:disabled),
+  [data-slot="dropdown-menu-item"]:not([data-disabled]),
+  a[data-slot="button"] {
+    cursor: pointer;
+  }
+  button:disabled,
+  [data-slot="button"]:disabled {
+    cursor: not-allowed;
+  }
+}
+
+/* Контент статьи (просмотр) */
+.article-body {
+  @apply space-y-1;
+}
+.article-heading {
+  font-family: var(--font-heading), var(--font-sans), system-ui, sans-serif;
+  letter-spacing: -0.02em;
+  @apply font-bold text-foreground;
+}
+.article-heading--1 {
+  @apply mt-10 mb-5 text-4xl leading-tight;
+}
+.article-heading--2 {
+  @apply mt-9 mb-4 text-3xl leading-snug;
+}
+.article-heading--3 {
+  @apply mt-8 mb-3 text-2xl leading-snug;
+}
+.article-heading--4 {
+  @apply mt-6 mb-2 text-xl leading-snug font-semibold;
+}
+.article-paragraph {
+  @apply mb-4 text-base leading-7 text-foreground/95;
+}
+.article-list {
+  @apply mb-4 space-y-2 pl-6 text-base leading-7;
+}
+.article-list--bullet {
+  @apply list-disc;
+}
+.article-list--ordered {
+  @apply list-decimal;
+}
+.article-quote {
+  @apply my-6 rounded-r-lg border-l-4 border-primary bg-muted/40 py-3 pl-5 pr-4;
+}
+.article-quote__text {
+  @apply text-lg italic leading-relaxed text-foreground/90;
+}
+.article-quote__caption {
+  @apply mt-2 text-sm not-italic text-muted-foreground;
+}
+.article-delimiter {
+  @apply my-10 border-border;
+}
+.article-stepper + .article-tabs,
+.article-tabs + .article-stepper {
+  margin-top: 2rem;
+}
+
+/* Editor.js — gutter внутри каждого блока (toolbar не наезжает на текст) */
+.editor-shell {
+  --editor-gutter: 3.25rem;
+  padding-right: 1rem;
+  overflow: visible;
+}
+.editor-shell .codex-editor {
+  position: relative;
+}
+.editor-shell .codex-editor__redactor {
+  padding: 0 0 2rem 0 !important;
+  margin: 0 !important;
+}
+/* Место под «+» и drag слева у каждого блока — без этого тулбар наезжает на текст */
+.editor-shell .ce-block {
+  position: relative;
+  padding-left: var(--editor-gutter) !important;
+  margin-left: 0 !important;
+}
+.editor-shell .ce-block:has(.editor-custom-block) {
+  margin-bottom: 1.25rem;
+}
+.editor-shell .ce-block__content {
+  max-width: none;
+  margin: 0 !important;
+}
+.editor-shell .ce-toolbar {
+  left: 0 !important;
+  right: auto !important;
+  width: var(--editor-gutter);
+  margin-left: 0 !important;
+}
+.editor-shell .ce-toolbar__content {
+  max-width: none;
+  margin-right: 0;
+}
+.editor-shell .ce-toolbar__actions {
+  left: 0 !important;
+  right: auto !important;
+}
+.editor-shell .ce-settings {
+  left: 0 !important;
+  margin-left: 0 !important;
+}
+.editor-shell .ce-inline-toolbar {
+  z-index: 30;
+}
+.editor-shell .codex-editor h1.ce-header,
+.editor-shell .codex-editor h2.ce-header,
+.editor-shell .codex-editor h3.ce-header,
+.editor-shell .codex-editor h4.ce-header {
+  font-family: var(--font-heading), var(--font-sans), system-ui, sans-serif;
+  letter-spacing: -0.02em;
+  font-weight: 700;
+  line-height: 1.25;
+  margin: 0;
+  padding: 0.15em 0;
+}
+.editor-shell .codex-editor h1.ce-header {
+  font-size: 2rem;
+}
+.editor-shell .codex-editor h2.ce-header {
+  font-size: 1.625rem;
+}
+.editor-shell .codex-editor h3.ce-header {
+  font-size: 1.375rem;
+}
+.editor-shell .codex-editor h4.ce-header {
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+.editor-shell .codex-editor .ce-paragraph {
+  font-size: 1rem;
+  line-height: 1.7;
+}
+.editor-shell .codex-editor .cdx-quote {
+  border-left: 4px solid oklch(0.52 0.19 265);
+  padding-left: 1rem;
+  font-style: italic;
+}
+.editor-shell .codex-editor .cdx-list {
+  padding-left: 1.25rem;
+}

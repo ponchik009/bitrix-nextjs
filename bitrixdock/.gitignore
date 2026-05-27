@@ -1,0 +1,13 @@
+.idea
+.vscode
+.fleet
+logs
+.env
+
+# Ядро и медиа — не в git; local — в git
+www/bitrix/
+www/upload/
+www/bitrixsetup.php
+www/restore.php
+www/bitrix_server_test.php
+!www/local/
