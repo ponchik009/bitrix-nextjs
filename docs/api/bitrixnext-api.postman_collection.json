@@ -1,0 +1,470 @@
+{
+  "info": {
+    "_postman_id": "bitrixnext-api-v1",
+    "name": "BitrixNext API v1",
+    "description": "REST API модуля bitrixnext.api.\n\n**Импорт:** Postman → Import → выбрать этот файл.\n\n**Переменные коллекции:**\n- `baseUrl` — например `http://localhost` (Bitrix nginx)\n- `accessToken`, `refreshToken` — после Login/Register/Refresh (Tests)\n- `articleId`, `groupId`, `commentId`, `slug` — после создания сущностей\n\n**Порядок:** Status → Auth → Taxonomy → Groups → Articles (Feed) → Comments → Likes → Invites.\n\nOpenAPI: `docs/api/openapi.yaml`. Браузерный фронт ходит на `http://localhost:3000/api/v1` (cookies).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost" },
+    { "key": "accessToken", "value": "" },
+    { "key": "refreshToken", "value": "" },
+    { "key": "articleId", "value": "1" },
+    { "key": "groupId", "value": "1" },
+    { "key": "commentId", "value": "1" },
+    { "key": "slug", "value": "hello" },
+    { "key": "articleVersion", "value": "1" }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+  },
+  "item": [
+    {
+      "name": "System",
+      "item": [
+        {
+          "name": "GET Status",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/status"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "POST Register",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const j = pm.response.json();",
+                  "if (j.access_token) pm.collectionVariables.set('accessToken', j.access_token);",
+                  "if (j.refresh_token) pm.collectionVariables.set('refreshToken', j.refresh_token);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"login\": \"user1\",\n  \"email\": \"user1@example.com\",\n  \"password\": \"Secret123!\",\n  \"name\": \"Test User\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/auth/register"
+          }
+        },
+        {
+          "name": "POST Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const j = pm.response.json();",
+                  "if (j.access_token) pm.collectionVariables.set('accessToken', j.access_token);",
+                  "if (j.refresh_token) pm.collectionVariables.set('refreshToken', j.refresh_token);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"login\": \"user1\",\n  \"password\": \"Secret123!\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/auth/login"
+          }
+        },
+        {
+          "name": "POST Refresh",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const j = pm.response.json();",
+                  "if (j.access_token) pm.collectionVariables.set('accessToken', j.access_token);",
+                  "if (j.refresh_token) pm.collectionVariables.set('refreshToken', j.refresh_token);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refresh_token\": \"{{refreshToken}}\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/auth/refresh"
+          }
+        },
+        {
+          "name": "POST Logout",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refresh_token\": \"{{refreshToken}}\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/auth/logout"
+          }
+        },
+        {
+          "name": "GET Me",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/auth/me"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Taxonomy",
+      "item": [
+        {
+          "name": "GET Categories",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/categories"
+          }
+        },
+        {
+          "name": "POST Create category",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"News\",\n  \"code\": \"news\",\n  \"parent_id\": null,\n  \"sort\": 500\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/categories"
+          }
+        },
+        {
+          "name": "GET Tags",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/tags"
+          }
+        },
+        {
+          "name": "POST Create tag",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"PHP\",\n  \"code\": \"php\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/tags"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Groups",
+      "item": [
+        {
+          "name": "GET My groups",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/groups"
+          }
+        },
+        {
+          "name": "GET Group by id",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/groups/{{groupId}}"
+          }
+        },
+        {
+          "name": "POST Create group",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const j = pm.response.json();",
+                  "if (j.id) pm.collectionVariables.set('groupId', String(j.id));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Editors\",\n  \"code\": \"editors\",\n  \"description\": \"Team workspace\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/groups"
+          }
+        },
+        {
+          "name": "GET Group articles",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/groups/{{groupId}}/articles",
+            "description": "Опубликованные статьи группы (только для участников)."
+          }
+        },
+        {
+          "name": "POST Create invite",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"role\": \"reader\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/groups/{{groupId}}/invites",
+            "description": "role: reader | editor | admin. Ответ содержит `token` для accept."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Invites",
+      "item": [
+        {
+          "name": "POST Accept invite",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"token\": \"PASTE_INVITE_TOKEN_HERE\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/invites/accept"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Articles",
+      "item": [
+        {
+          "name": "GET Feed (published list)",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/articles?scope=all&page=1&limit=20",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "articles"],
+              "query": [
+                { "key": "scope", "value": "all", "description": "all | public | group" },
+                { "key": "group_id", "value": "", "disabled": true },
+                { "key": "category", "value": "", "disabled": true },
+                { "key": "tag", "value": "", "disabled": true },
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "20" }
+              ]
+            },
+            "description": "Лента опубликованных статей. С JWT — групповые по правам доступа."
+          }
+        },
+        {
+          "name": "GET Feed by group",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/articles?scope=group&group_id={{groupId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "articles"],
+              "query": [
+                { "key": "scope", "value": "group" },
+                { "key": "group_id", "value": "{{groupId}}" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET My articles",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/articles/mine"
+          }
+        },
+        {
+          "name": "GET By slug",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/articles/by-slug/{{slug}}"
+          }
+        },
+        {
+          "name": "GET By id",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/articles/{{articleId}}"
+          }
+        },
+        {
+          "name": "POST Create article",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const j = pm.response.json();",
+                  "if (j.id) pm.collectionVariables.set('articleId', String(j.id));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Hello\",\n  \"slug\": \"hello\",\n  \"status\": \"draft\",\n  \"excerpt\": \"Short intro\",\n  \"content\": {\n    \"time\": 1710000000000,\n    \"blocks\": [\n      {\n        \"type\": \"paragraph\",\n        \"data\": { \"text\": \"Hello world\" }\n      }\n    ],\n    \"version\": \"2.31.0\"\n  },\n  \"category_ids\": [],\n  \"tag_ids\": [],\n  \"group_id\": 0\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/articles"
+          }
+        },
+        {
+          "name": "POST Update article",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Hello updated\",\n  \"status\": \"published\",\n  \"category_ids\": [1],\n  \"tag_ids\": [1]\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/articles/{{articleId}}"
+          }
+        },
+        {
+          "name": "POST Remove article",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/articles/{{articleId}}/remove"
+          }
+        },
+        {
+          "name": "GET Versions list",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/articles/{{articleId}}/versions"
+          }
+        },
+        {
+          "name": "GET Version by number",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/articles/{{articleId}}/versions/{{articleVersion}}"
+          }
+        },
+        {
+          "name": "POST Move to group",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"group_id\": {{groupId}}\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/articles/{{articleId}}/move-to-group"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Comments",
+      "item": [
+        {
+          "name": "GET Article comments",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/articles/{{articleId}}/comments"
+          }
+        },
+        {
+          "name": "POST Add comment",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const j = pm.response.json();",
+                  "if (j.id) pm.collectionVariables.set('commentId', String(j.id));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"Nice post!\",\n  \"parent_id\": 0\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/articles/{{articleId}}/comments"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Likes",
+      "item": [
+        {
+          "name": "POST Article like",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"liked\": true\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/articles/{{articleId}}/likes"
+          }
+        },
+        {
+          "name": "POST Comment like",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"liked\": true\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/comments/{{commentId}}/likes"
+          }
+        }
+      ]
+    }
+  ]
+}

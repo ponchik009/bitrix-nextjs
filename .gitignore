@@ -1,0 +1,59 @@
+# IDE & OS
+.idea/
+.vscode/
+.fleet/
+.cursor/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Env & secrets (шаблоны .env.example — в git)
+.env
+.env.local
+.env.*.local
+bitrixdock/.env
+
+# Bitrix core & uploads (не коммитим ядро CMS)
+bitrixdock/www/bitrix/
+bitrixdock/www/upload/
+bitrixdock/www/bitrixsetup.php
+bitrixdock/www/restore.php
+bitrixdock/www/bitrix_server_test.php
+
+# Bitrix caches & logs
+bitrixdock/www/bitrix/cache/
+bitrixdock/www/bitrix/managed_cache/
+bitrixdock/www/bitrix/stack_cache/
+bitrixdock/www/bitrix/html_pages/
+bitrixdock/logs/
+bitrixdock/www/local/logs/
+bitrixdock/www/**/*.log
+
+# DB dumps (локальные)
+*.sql.gz
+/backups/
+bitrixdock/data/
+
+# Node.js / Next.js
+node_modules/
+frontend/node_modules/
+frontend/.next/
+frontend/out/
+frontend/.env.local
+.next/
+out/
+dist/
+npm-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# TypeScript / build artifacts
+*.tsbuildinfo
+
+# Docker (локальные volume-данные)
+bitrixdock/data/
+
+.env

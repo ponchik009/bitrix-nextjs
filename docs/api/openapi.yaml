@@ -1,0 +1,1197 @@
+openapi: 3.0.3
+info:
+  title: BitrixNext API
+  version: 1.1.0
+  description: |
+    REST API модуля `bitrixnext.api` (Bitrix D7 Routing + Engine Controllers).
+
+    **Базовый путь:** `/api/v1`
+
+    **Прямой доступ (Bitrix):** `http://localhost/api/v1`  
+    **Через Next.js-прокси:** `http://localhost:3000/api/v1` (токены в httpOnly cookies, без Bearer в браузере)
+
+    **Авторизация:** JWT Bearer в заголовке `Authorization` (Postman, curl, server-side).
+    Публичное чтение (лента, статья, комментарии, категории) — JWT опционален.
+
+    **Формат ответа:** JSON. Успех: `{ "ok": true, ... }`.
+    Ошибка: `{ "ok": false, "error": "CODE" }` + HTTP-статус.
+
+    Bitrix может оборачивать ответ в `{ "status", "data", "errors" }` — Next.js-прокси и клиент разворачивают обёртку.
+
+servers:
+  - url: http://localhost/api/v1
+    description: Bitrix (bitrixdock, nginx)
+  - url: http://localhost:3000/api/v1
+    description: Next.js proxy (браузер / frontend)
+  - url: https://{host}/api/v1
+    description: Production
+    variables:
+      host:
+        default: example.com
+
+tags:
+  - name: System
+  - name: Auth
+  - name: Articles
+  - name: Comments
+  - name: Likes
+  - name: Groups
+  - name: Invites
+  - name: Taxonomy
+
+paths:
+  /status:
+    get:
+      tags: [System]
+      summary: Health / module status
+      security: []
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StatusResponse'
+
+  /auth/login:
+    post:
+      tags: [Auth]
+      summary: Login
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: Tokens issued
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenPairResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /auth/register:
+    post:
+      tags: [Auth]
+      summary: Register user
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+      responses:
+        '201':
+          description: User created, tokens issued
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenPairResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+
+  /auth/refresh:
+    post:
+      tags: [Auth]
+      summary: Refresh access token
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [refresh_token]
+              properties:
+                refresh_token:
+                  type: string
+      responses:
+        '200':
+          description: New token pair
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenPairResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /auth/logout:
+    post:
+      tags: [Auth]
+      summary: Revoke refresh token
+      security: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                refresh_token:
+                  type: string
+      responses:
+        '200':
+          description: Logged out
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OkResponse'
+
+  /auth/me:
+    get:
+      tags: [Auth]
+      summary: Current user profile
+      responses:
+        '200':
+          description: Profile
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [ok, user]
+                properties:
+                  ok:
+                    type: boolean
+                    example: true
+                  user:
+                    $ref: '#/components/schemas/User'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /articles:
+    get:
+      tags: [Articles]
+      summary: Feed — published articles with filters
+      description: |
+        Лента опубликованных статей. Для гостя `scope` принудительно `public`.
+
+        - `scope=all` — публичные + групповые (если JWT и есть доступ)
+        - `scope=public` — только без группы
+        - `scope=group` — только групповые
+      security:
+        - {}
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/feedScope'
+        - $ref: '#/components/parameters/feedGroupId'
+        - $ref: '#/components/parameters/feedCategory'
+        - $ref: '#/components/parameters/feedTag'
+        - $ref: '#/components/parameters/feedPage'
+        - $ref: '#/components/parameters/feedLimit'
+      responses:
+        '200':
+          description: Article list
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ArticleBriefListResponse'
+    post:
+      tags: [Articles]
+      summary: Create article
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ArticleCreateRequest'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IdResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+  /articles/mine:
+    get:
+      tags: [Articles]
+      summary: My articles (all statuses)
+      responses:
+        '200':
+          description: Article list
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ArticleBriefListResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /articles/by-slug/{slug}:
+    get:
+      tags: [Articles]
+      summary: Get article by slug
+      security:
+        - {}
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/slug'
+      responses:
+        '200':
+          description: Article
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ArticleDetailResponse'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /articles/{id}:
+    get:
+      tags: [Articles]
+      summary: Get article by id
+      security:
+        - {}
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/articleId'
+      responses:
+        '200':
+          description: Article
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ArticleDetailResponse'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    post:
+      tags: [Articles]
+      summary: Update article
+      parameters:
+        - $ref: '#/components/parameters/articleId'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ArticleUpdateRequest'
+      responses:
+        '200':
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OkResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /articles/{id}/remove:
+    post:
+      tags: [Articles]
+      summary: Soft-delete article
+      parameters:
+        - $ref: '#/components/parameters/articleId'
+      responses:
+        '200':
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OkResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /articles/{id}/versions:
+    get:
+      tags: [Articles]
+      summary: List article versions
+      security:
+        - {}
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/articleId'
+      responses:
+        '200':
+          description: Versions
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [ok, items]
+                properties:
+                  ok:
+                    type: boolean
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ArticleVersionBrief'
+
+  /articles/{id}/versions/{version}:
+    get:
+      tags: [Articles]
+      summary: Get specific version
+      security:
+        - {}
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/articleId'
+        - name: version
+          in: path
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+      responses:
+        '200':
+          description: Version snapshot
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [ok, version]
+                properties:
+                  ok:
+                    type: boolean
+                  version:
+                    type: object
+                    additionalProperties: true
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /articles/{id}/move-to-group:
+    post:
+      tags: [Articles]
+      summary: Move article to group
+      parameters:
+        - $ref: '#/components/parameters/articleId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [group_id]
+              properties:
+                group_id:
+                  type: integer
+      responses:
+        '200':
+          description: Moved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OkResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+  /articles/{id}/comments:
+    get:
+      tags: [Comments]
+      summary: List comments for article
+      security:
+        - {}
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/articleId'
+      responses:
+        '200':
+          description: Comments
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [ok, items]
+                properties:
+                  ok:
+                    type: boolean
+                  items:
+                    type: array
+                    items:
+                      type: object
+                      additionalProperties: true
+        '404':
+          $ref: '#/components/responses/NotFound'
+    post:
+      tags: [Comments]
+      summary: Add comment
+      parameters:
+        - $ref: '#/components/parameters/articleId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CommentCreateRequest'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IdResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /articles/{id}/likes:
+    post:
+      tags: [Likes]
+      summary: Set article like
+      parameters:
+        - $ref: '#/components/parameters/articleId'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LikeRequest'
+      responses:
+        '200':
+          description: Like state
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LikeResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /comments/{commentId}/likes:
+    post:
+      tags: [Likes]
+      summary: Set comment like
+      parameters:
+        - $ref: '#/components/parameters/commentId'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LikeRequest'
+      responses:
+        '200':
+          description: Like state
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LikeResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /groups:
+    get:
+      tags: [Groups]
+      summary: List my groups
+      responses:
+        '200':
+          description: Groups
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [ok, items]
+                properties:
+                  ok:
+                    type: boolean
+                  items:
+                    type: array
+                    items:
+                      type: object
+                      additionalProperties: true
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    post:
+      tags: [Groups]
+      summary: Create group
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GroupCreateRequest'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IdResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /groups/{groupId}:
+    get:
+      tags: [Groups]
+      summary: Get group (member only)
+      parameters:
+        - $ref: '#/components/parameters/groupId'
+      responses:
+        '200':
+          description: Group with members and current user role
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GroupDetailResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /groups/{groupId}/articles:
+    get:
+      tags: [Groups, Articles]
+      summary: Published articles in group
+      description: Только для участников группы. Черновики не включаются.
+      parameters:
+        - $ref: '#/components/parameters/groupId'
+      responses:
+        '200':
+          description: Article list
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ArticleBriefListResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /groups/{groupId}/invites:
+    post:
+      tags: [Groups, Invites]
+      summary: Create group invite (admin)
+      parameters:
+        - $ref: '#/components/parameters/groupId'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                role:
+                  type: string
+                  enum: [reader, editor, admin]
+                  default: reader
+      responses:
+        '201':
+          description: Invite created
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [ok, token, expires_at, invite_id]
+                properties:
+                  ok:
+                    type: boolean
+                  token:
+                    type: string
+                    description: Raw token (one-time display)
+                  expires_at:
+                    type: string
+                    format: date-time
+                  invite_id:
+                    type: integer
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+  /invites/accept:
+    post:
+      tags: [Invites]
+      summary: Accept invite by token
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [token]
+              properties:
+                token:
+                  type: string
+      responses:
+        '200':
+          description: Accepted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OkResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /categories:
+    get:
+      tags: [Taxonomy]
+      summary: List categories
+      security:
+        - {}
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Categories
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaxonomyListResponse'
+    post:
+      tags: [Taxonomy]
+      summary: Create category
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TaxonomyCreateRequest'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IdResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /tags:
+    get:
+      tags: [Taxonomy]
+      summary: List tags
+      security:
+        - {}
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Tags
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaxonomyListResponse'
+    post:
+      tags: [Taxonomy]
+      summary: Create tag
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TagCreateRequest'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IdResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Access token from /auth/login or /auth/register
+
+  parameters:
+    articleId:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: integer
+    groupId:
+      name: groupId
+      in: path
+      required: true
+      schema:
+        type: integer
+    commentId:
+      name: commentId
+      in: path
+      required: true
+      schema:
+        type: integer
+    slug:
+      name: slug
+      in: path
+      required: true
+      schema:
+        type: string
+    feedScope:
+      name: scope
+      in: query
+      schema:
+        type: string
+        enum: [all, public, group]
+        default: all
+      description: Область ленты (для гостя всегда public)
+    feedGroupId:
+      name: group_id
+      in: query
+      schema:
+        type: integer
+        minimum: 1
+      description: Фильтр по ID группы
+    feedCategory:
+      name: category
+      in: query
+      schema:
+        type: integer
+        minimum: 1
+      description: Фильтр по категории (alias `category_id`)
+    feedTag:
+      name: tag
+      in: query
+      schema:
+        type: integer
+        minimum: 1
+      description: Фильтр по тегу (alias `tag_id`)
+    feedPage:
+      name: page
+      in: query
+      schema:
+        type: integer
+        minimum: 1
+        default: 1
+    feedLimit:
+      name: limit
+      in: query
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 50
+        default: 20
+
+  responses:
+    BadRequest:
+      description: Validation / business error
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    Unauthorized:
+      description: Auth required or invalid token
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    Forbidden:
+      description: Access denied
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    NotFound:
+      description: Resource not found
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+
+  schemas:
+    OkResponse:
+      type: object
+      required: [ok]
+      properties:
+        ok:
+          type: boolean
+          example: true
+
+    ErrorResponse:
+      type: object
+      required: [ok, error]
+      properties:
+        ok:
+          type: boolean
+          example: false
+        error:
+          type: string
+          example: AUTH_REQUIRED
+
+    IdResponse:
+      type: object
+      required: [ok, id]
+      properties:
+        ok:
+          type: boolean
+        id:
+          type: integer
+
+    StatusResponse:
+      type: object
+      required: [ok, module]
+      properties:
+        ok:
+          type: boolean
+        module:
+          type: string
+          example: bitrixnext.api
+
+    User:
+      type: object
+      properties:
+        id:
+          type: integer
+        login:
+          type: string
+        email:
+          type: string
+        name:
+          type: string
+        first_name:
+          type: string
+        last_name:
+          type: string
+
+    LoginRequest:
+      type: object
+      required: [password]
+      properties:
+        login:
+          type: string
+        email:
+          type: string
+          description: Alternative to login
+        password:
+          type: string
+          format: password
+
+    RegisterRequest:
+      type: object
+      required: [login, email, password]
+      properties:
+        login:
+          type: string
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          format: password
+        name:
+          type: string
+
+    TokenPairResponse:
+      allOf:
+        - $ref: '#/components/schemas/OkResponse'
+        - type: object
+          required: [access_token, refresh_token, expires_in, token_type]
+          properties:
+            access_token:
+              type: string
+            refresh_token:
+              type: string
+            expires_in:
+              type: integer
+              description: Access token TTL (seconds)
+            token_type:
+              type: string
+              example: Bearer
+            user:
+              $ref: '#/components/schemas/User'
+
+    ArticleBrief:
+      type: object
+      properties:
+        ID:
+          type: integer
+        TITLE:
+          type: string
+        SLUG:
+          type: string
+        AUTHOR_ID:
+          type: integer
+        STATUS:
+          type: integer
+          description: 1=draft, 2=scheduled, 3=published, 4=archived
+        DATE_CREATE:
+          type: string
+          format: date-time
+        DATE_UPDATE:
+          type: string
+          format: date-time
+        EXCERPT:
+          type: string
+          nullable: true
+        GROUP_ID:
+          type: integer
+          nullable: true
+          description: ID группы или null для публичной статьи
+        category_ids:
+          type: array
+          items:
+            type: integer
+        tag_ids:
+          type: array
+          items:
+            type: integer
+
+    ArticleBriefListResponse:
+      type: object
+      required: [ok, items]
+      properties:
+        ok:
+          type: boolean
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/ArticleBrief'
+
+    ArticleDetailResponse:
+      type: object
+      required: [ok, article, category_ids, tag_ids, likes, liked]
+      properties:
+        ok:
+          type: boolean
+        article:
+          type: object
+          additionalProperties: true
+        category_ids:
+          type: array
+          items:
+            type: integer
+        tag_ids:
+          type: array
+          items:
+            type: integer
+        likes:
+          type: integer
+        liked:
+          type: boolean
+
+    ArticleVersionBrief:
+      type: object
+      properties:
+        ID:
+          type: integer
+        ARTICLE_ID:
+          type: integer
+        VERSION:
+          type: integer
+        TITLE:
+          type: string
+        DATE_CREATE:
+          type: string
+        CREATED_BY:
+          type: integer
+
+    ArticleCreateRequest:
+      type: object
+      required: [title, slug]
+      properties:
+        title:
+          type: string
+        slug:
+          type: string
+        status:
+          type: string
+          enum: [draft, scheduled, published, archived]
+          default: draft
+        excerpt:
+          type: string
+        content:
+          type: object
+          description: Editor.js Output JSON (`blocks`, `time`, `version`)
+        content_json:
+          type: string
+          description: Alternative string JSON
+        publish_at:
+          type: string
+          format: date-time
+          nullable: true
+        category_ids:
+          type: array
+          items:
+            type: integer
+        tag_ids:
+          type: array
+          items:
+            type: integer
+        group_id:
+          type: integer
+          description: Создать статью сразу в группе (нужны права editor/admin)
+
+    ArticleUpdateRequest:
+      type: object
+      properties:
+        title:
+          type: string
+        slug:
+          type: string
+        status:
+          type: string
+          enum: [draft, scheduled, published, archived]
+        excerpt:
+          type: string
+        content:
+          type: object
+        content_json:
+          type: string
+        publish_at:
+          type: string
+          format: date-time
+          nullable: true
+        category_ids:
+          type: array
+          items:
+            type: integer
+        tag_ids:
+          type: array
+          items:
+            type: integer
+
+    CommentCreateRequest:
+      type: object
+      required: [message]
+      properties:
+        message:
+          type: string
+        parent_id:
+          type: integer
+          default: 0
+
+    LikeRequest:
+      type: object
+      properties:
+        liked:
+          type: boolean
+          default: true
+        on:
+          type: boolean
+          description: Alias for liked
+
+    LikeResponse:
+      allOf:
+        - $ref: '#/components/schemas/OkResponse'
+        - type: object
+          required: [likes, liked]
+          properties:
+            likes:
+              type: integer
+            liked:
+              type: boolean
+
+    GroupCreateRequest:
+      type: object
+      required: [name, code]
+      properties:
+        name:
+          type: string
+        code:
+          type: string
+        description:
+          type: string
+
+    GroupMember:
+      type: object
+      required: [user, role, date_join]
+      properties:
+        user:
+          type: object
+          properties:
+            id:
+              type: integer
+            login:
+              type: string
+            name:
+              type: string
+        role:
+          type: string
+          enum: [reader, editor, admin]
+        date_join:
+          type: string
+          format: date-time
+
+    GroupDetailResponse:
+      type: object
+      required: [ok, group, members, my_role]
+      properties:
+        ok:
+          type: boolean
+        group:
+          type: object
+          additionalProperties: true
+        members:
+          type: array
+          items:
+            $ref: '#/components/schemas/GroupMember'
+        my_role:
+          type: string
+          nullable: true
+          enum: [reader, editor, admin]
+          description: Роль текущего пользователя; null если не участник
+
+    TaxonomyCreateRequest:
+      type: object
+      required: [name, code]
+      properties:
+        name:
+          type: string
+        code:
+          type: string
+        parent_id:
+          type: integer
+          nullable: true
+        sort:
+          type: integer
+          default: 500
+
+    TagCreateRequest:
+      type: object
+      required: [name, code]
+      properties:
+        name:
+          type: string
+        code:
+          type: string
+
+    TaxonomyListResponse:
+      type: object
+      required: [ok, items]
+      properties:
+        ok:
+          type: boolean
+        items:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+
+security:
+  - bearerAuth: []
